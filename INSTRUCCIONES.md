@@ -24,7 +24,12 @@ python3 fetch_feeds.py 8
 ```
 Lee `work/candidatos.json`. Puedes complementar con búsqueda web **solo** para lanzamientos oficiales grandes (Anthropic, OpenAI, Google, Figma, GitHub) de esta semana.
 
-Para no repetir: busca en Gmail el último email con asunto que empiece por `◉ Radar IA Nº` y lee su texto. Usa el número siguiente y **no repitas** nada ya enviado.
+**Número del Radar:** se calcula por fecha, nunca leyendo el correo:
+```bash
+python3 -c "from datetime import date; print(f'{(date.today()-date(2026,11,30)).days//7+1:02d}')"
+```
+**No repetir:** usa solo candidatos de los últimos 8 días (los anteriores ya salieron).
+**Tu Gmail solo puede enviar** (`send_message`): no intentes leer, buscar ni modificar la bandeja; no hace falta.
 
 ## 4. Elegir
 - Entre **4 y 7 piezas**. Cada una debe responder a “¿y a ella qué le importa?”.
@@ -58,7 +63,7 @@ Crea `numeros/radar-NN.json` copiando la estructura de `numeros/radar-01.json` (
 
 ## 8. Enviar
 Con el conector de Gmail, `send_message`:
-- `to`: la dirección de la propia cuenta de Gmail conectada (la usuaria). Nunca a nadie más.
+- `to`: exactamente la dirección indicada en el prompt de la tarea. Nunca a nadie más, ni en `cc` ni en `bcc`.
 - `subject`: `◉ Radar IA Nº NN · <titulo> <titulo_cursiva>`
 - `htmlBody`: contenido exacto de `enviados/radar-NN/email.html`.
 - `body`: una línea de texto plano.
