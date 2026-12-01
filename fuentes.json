@@ -1,0 +1,28 @@
+{
+  "feeds": [
+    {"nombre": "Marta Conde", "tipo": "youtube", "tema": "Design systems + IA", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCQ32Fe_6w9H9wRmYfGrmLDQ"},
+    {"nombre": "Marta Conde", "tipo": "medium", "tema": "Design systems + IA", "url": "https://medium.com/feed/@MartaCondeDesign"},
+    {"nombre": "Raúl Marín · Refresh", "tipo": "youtube", "tema": "Diseño + IA", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCk5x2DjtQq46lwbA4xBicfQ"},
+    {"nombre": "midudev", "tipo": "youtube", "tema": "IA + front", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8LeXCWOalN8SxlrPcG-PaQ"},
+    {"nombre": "Dot CSV", "tipo": "youtube", "tema": "Divulgación IA", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCy5znSnfMsDwaLlROnZ7Qbg"},
+    {"nombre": "Xavier Mitjana", "tipo": "youtube", "tema": "IA para contenido", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCp2Zmdh40GJJJ2T5vWsMZDA"},
+    {"nombre": "Javi Santana", "tipo": "substack", "tema": "Producto + LLMs", "url": "https://javisantana.substack.com/feed"},
+    {"nombre": "Lenny's Podcast", "tipo": "youtube", "tema": "PM, carrera", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6t1O76G0jYXOAoYCm153dA"},
+    {"nombre": "Lenny's Newsletter", "tipo": "substack", "tema": "PM, carrera", "url": "https://www.lennysnewsletter.com/feed"},
+    {"nombre": "How I AI (Claire Vo)", "tipo": "youtube", "tema": "Flujos de trabajo con IA", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCp1vrxo9tVIe5PwFjn2zB6Q"},
+    {"nombre": "Peter Yang", "tipo": "youtube", "tema": "Tutoriales IA para PMs", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCnpBg7yqNauHtlNSpOl5-cg"},
+    {"nombre": "IndyDevDan", "tipo": "youtube", "tema": "Agentes avanzado", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC_x36zCEGilGpB1m-V4gmjg"},
+    {"nombre": "Simon Willison", "tipo": "blog", "tema": "Filtro técnico LLMs", "url": "https://simonwillison.net/atom/everything/"},
+    {"nombre": "AI Engineer", "tipo": "youtube", "tema": "Charlas agentes (selectivo)", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA"},
+    {"nombre": "The AI Daily Brief", "tipo": "youtube", "tema": "Detector de noticias gordas", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCYdbiyFFbDr-vEgm_TqQhCA"}
+  ],
+  "dominios_permitidos": [
+    "youtube.com", "youtu.be",
+    "medium.com", "martaconde.com",
+    "substack.com", "lennysnewsletter.com",
+    "simonwillison.net",
+    "anthropic.com", "claude.com", "claude.ai",
+    "openai.com", "blog.google", "deepmind.google", "ai.google.dev",
+    "figma.com", "github.com"
+  ]
+}
