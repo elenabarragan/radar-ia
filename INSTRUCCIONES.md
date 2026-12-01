@@ -44,7 +44,7 @@ Prohibido: “en el panorama actual”, “revolucionario”, “sin precedentes
 No inventes nada: resume solo lo que dicen el título, la descripción o el artículo. Si no sabes la duración exacta, no la pongas.
 
 ## 6. Escribir el JSON
-Crea `numeros/radar-NN.json` copiando la estructura de `numeros/radar-01.json` (mismos campos). Campos de cada item: `seccion, fuente, titulo, resumen, porque, ver, cta, tip, url`.
+Crea SIEMPRE un archivo NUEVO `numeros/radar-NN.json` (si ya existe, sobrescríbelo) con piezas elegidas de `work/candidatos.json` de esta semana. Usa `ejemplos/radar-ejemplo.json` solo como guía de estructura y tono: **nunca reutilices sus piezas ni sus URLs** (son antiguas y el validador las bloqueará). Campos de cada item: `seccion, fuente, titulo, resumen, porque, ver, cta, tip, url`.
 - `cta` si `ver` es true: `"▶ Dale al play · NN min"`. Si no: `"Con esto te vale · …"`.
 - Se permite `<i>` y `<b>` en textos; nada más de HTML.
 - Máximo 4 items con `"ver": true` (límite de 10 imágenes del conector de Gmail).
@@ -57,6 +57,7 @@ Crea `numeros/radar-NN.json` copiando la estructura de `numeros/radar-01.json` (
   python3 render.py numeros/radar-NN.json
   python3 validar_enlaces.py numeros/radar-NN.json enviados/radar-NN/email.html
   ```
+- Un aviso ⚠️ de “sin respuesta de red” en una URL que viene exacta del feed es aceptable; un ❌ no.
 - Si el validador falla: **elimina** la pieza con el enlace bloqueado (no la “arregles” con otra URL inventada), vuelve a generar y a validar.
 - **Si no consigues un validador en verde, NO envíes el Radar.** En su lugar envía un email corto de texto con asunto `Radar IA · esta semana no sale` explicando el motivo.
 - Jamás desactives, modifiques o te saltes `validar_enlaces.py`.

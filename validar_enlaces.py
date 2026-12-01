@@ -46,20 +46,38 @@ def estructura(url):
     if not dominio_ok(host, PERMITIDOS): return f"dominio no permitido: {host}"
     return None
 
-def en_vivo(url):
+def _get(url):
     req = urllib.request.Request(url, method="GET", headers={"User-Agent": "Mozilla/5.0 RadarIA-linkcheck"})
     try:
         r = urllib.request.urlopen(req, timeout=20)
-        final, code = r.geturl(), r.status
+        return r.geturl(), r.status, None
     except urllib.error.HTTPError as ex:
-        final, code = ex.geturl() or url, ex.code
+        return (ex.geturl() or url), ex.code, None
     except Exception as ex:
-        return f"no responde ({type(ex).__name__})"
-    if code >= 400 and code not in (403, 429):   # 403/429: anti-bots habituales (YouTube, Substack)
-        return f"responde {code}"
-    m = estructura(final)
-    if m: return f"redirige a destino inválido ({m}): {final}"
-    return None
+        return url, None, type(ex).__name__
+
+def en_vivo(url):
+    """Devuelve (motivo_bloqueo, aviso). Bloquea si el enlace no existe o redirige mal.
+    Un fallo de RED (sin respuesta HTTP) tras 3 intentos solo es aviso; quien decide si
+    eso basta es main(), que solo lo acepta para URLs con procedencia exacta de los feeds."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    yt = dominio_ok(host, ["youtube.com", "youtu.be"])
+    import time
+    err = None
+    for intento in range(3):
+        if yt:  # comprobación oficial de YouTube: 200 = vídeo público existente
+            _, code, err = _get("https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(url, safe=""))
+            if code == 200: return None, None
+            if code in (401, 403, 404): return f"vídeo inexistente o privado (oEmbed {code})", None
+        else:
+            final, code, err = _get(url)
+            if code is not None:
+                if code >= 400 and code not in (403, 429): return f"responde {code}", None
+                m = estructura(final)
+                if m: return f"redirige a destino inválido ({m}): {final}", None
+                return None, None
+        time.sleep(3 * (intento + 1))
+    return None, f"sin respuesta de red tras 3 intentos ({err})"
 
 def urls_json(d):
     urls = []
@@ -87,13 +105,17 @@ def main():
         return urllib.parse.urlunsplit((p.scheme, p.netloc.lower(), p.path, q, ""))
     proc_base = {base(u) for u in procedencia}
 
-    fallos = []
+    fallos, avisos = [], []
     urls = urls_json(d)
     for u in urls:
         m = estructura(u)
         if not m and base(u) not in proc_base and not dominio_ok(urllib.parse.urlsplit(u).hostname or "", OFICIALES):
             m = "no procede de los feeds de esta semana ni de un dominio oficial"
-        if not m: m = en_vivo(u)
+        if not m:
+            m, aviso = en_vivo(u)
+            if aviso:
+                if base(u) in proc_base: avisos.append((u, aviso))   # viene tal cual del feed oficial
+                else: m = aviso
         if m: fallos.append((u, m))
 
     # El HTML final solo puede contener enlaces que estén en el JSON, e imágenes cid:
@@ -111,6 +133,7 @@ def main():
         print("❌ ENLACES BLOQUEADOS — NO ENVIAR")
         for u, m in fallos: print(f"  - {u}\n      motivo: {m}")
         sys.exit(1)
+    for u, a in avisos: print(f"⚠️  {u}: {a} (aceptado: procede exactamente de un feed oficial)")
     print(f"✅ {len(urls)} enlaces validados (estructura, dominio, procedencia, en vivo) y HTML limpio.")
 
 if __name__ == "__main__":

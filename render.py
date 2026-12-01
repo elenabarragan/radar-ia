@@ -53,7 +53,7 @@ class Imgs:
     def _chrome(self, args):
         subprocess.run([CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
                         "--virtual-time-budget=4000", "--default-background-color=00000000"] + args,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, timeout=45)
 
     def make(self, key, body_html, width, css="", bg="transparent"):
         """Renderiza un fragmento a PNG @2x con alto ajustado al contenido. Devuelve (cid, w, h)."""
@@ -66,16 +66,27 @@ class Imgs:
                 '</body></html>')
         tmp = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
         tmp.write(page); tmp.close()
+        for intento in range(2):
+            try:
+                return self._make(key, tmp, width)
+            except subprocess.TimeoutExpired:
+                subprocess.run(["pkill", "-f", "chrom"], check=False)
+        os.unlink(tmp.name)
+        print(f"! Chrome no respondió al generar '{key}'; uso versión sin imagen", file=sys.stderr)
+        return None
+
+    def _make(self, key, tmp, width):
         # 1) medir alto
         dom = subprocess.run([CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--virtual-time-budget=4000",
                               f"--window-size={width},2000", "--dump-dom", "file://" + tmp.name],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, timeout=45).stdout
         m = re.search(r"<title>H(\d+)</title>", dom); h = int(m.group(1)) if m else 100
         # 2) captura @2x
         fn = f"{len(self.items):02d}-{re.sub(r'[^a-z0-9]+','-',key.lower())[:30]}.png"
         path = os.path.join(self.dir, fn)
         self._chrome(["--force-device-scale-factor=2", f"--window-size={width},{h}",
                       f"--screenshot={path}", "file://" + tmp.name])
+        if not os.path.exists(path): raise subprocess.TimeoutExpired("chrome", 45)
         os.unlink(tmp.name)
         cid = f"att{len(self.items)}"
         self.items.append((path, fn))
